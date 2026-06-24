@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Today's Queue{% endblock %}
+{% block topbar_title %}Today's Queue{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><div class="page-title">Today's Queue</div><div class="page-sub">{{ today }} — {{ apts.count }} appointment{{ apts.count|pluralize }}</div></div>
+  <a href="{% url 'appointments:create' %}" class="btn-hms btn-primary-hms"><i class="fas fa-plus"></i>Book</a>
+</div>
+<div class="hms-card">
+  <div class="hms-card-body p0">
+    <table class="hms-table">
+      <thead><tr><th>#</th><th>Time</th><th>Patient</th><th>Doctor</th><th>Type</th><th>Priority</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for a in apts %}
+      <tr>
+        <td class="fw-600 text-muted-hms" style="font-size:12px">{{ forloop.counter }}</td>
+        <td><span class="fw-700" style="font-size:15px">{{ a.appointment_time|time:"H:i" }}</span></td>
+        <td>
+          <a href="{% url 'patients:detail' a.patient.pk %}" style="text-decoration:none">
+            <div class="fw-600 fs-13" style="color:var(--text-primary)">{{ a.patient.full_name }}</div>
+            <div class="fs-12 text-muted-hms">{{ a.patient.patient_id }}</div>
+          </a>
+        </td>
+        <td>
+          <div class="fs-13 fw-500">{{ a.doctor.full_name }}</div>
+          <div class="fs-12 text-muted-hms">{{ a.doctor.department }}</div>
+        </td>
+        <td class="fs-13">{{ a.get_apt_type_display }}</td>
+        <td><span class="hms-badge {{ a.priority }}">{{ a.get_priority_display }}</span></td>
+        <td><span class="hms-badge {{ a.status }}">{{ a.get_status_display }}</span></td>
+        <td>
+          <div style="display:flex;gap:4px">
+            <a href="{% url 'appointments:detail' a.pk %}" class="btn-hms btn-ghost xs"><i class="fas fa-eye"></i></a>
+            {% if a.status in 'pending,confirmed' %}
+            <a href="{% url 'appointments:complete' a.pk %}" class="btn-hms btn-success-hms xs"><i class="fas fa-check"></i></a>
+            <a href="{% url 'appointments:cancel' a.pk %}" class="btn-hms btn-danger-hms xs"><i class="fas fa-times"></i></a>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8"><div class="empty-state"><i class="fas fa-sun"></i><p>No appointments scheduled for today</p><a href="{% url 'appointments:create' %}" class="btn-hms btn-primary-hms sm" style="margin-top:12px;display:inline-flex"><i class="fas fa-plus"></i>Book Appointment</a></div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

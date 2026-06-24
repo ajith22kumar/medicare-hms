@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Cancel Appointment{% endblock %}
+{% block topbar_title %}Cancel Appointment{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="hms-card">
+      <div class="hms-card-header" style="border-bottom-color:#fee2e2"><div class="hms-card-title" style="color:var(--c-danger)"><i class="fas fa-calendar-times"></i>Cancel Appointment</div></div>
+      <div class="hms-card-body" style="text-align:center;padding:36px">
+        <div style="width:72px;height:72px;border-radius:50%;background:#fee2e2;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:28px;color:var(--c-danger)"><i class="fas fa-times-circle"></i></div>
+        <div class="fw-700" style="font-size:16px;margin-bottom:6px">Cancel {{ apt.appointment_id }}?</div>
+        <div class="fs-13 text-muted-hms mb-1">{{ apt.patient.full_name }}</div>
+        <div class="fs-13 text-muted-hms mb-4">{{ apt.appointment_date }} at {{ apt.appointment_time|time:"H:i" }} with {{ apt.doctor.full_name }}</div>
+        <form method="post" style="display:flex;gap:10px;justify-content:center">
+          {% csrf_token %}
+          <button type="submit" class="btn-hms btn-danger-hms">Yes, Cancel</button>
+          <a href="{% url 'appointments:detail' apt.pk %}" class="btn-hms btn-ghost">Go Back</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

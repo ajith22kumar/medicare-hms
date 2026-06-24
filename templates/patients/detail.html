@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}{{ patient.full_name }}{% endblock %}
+{% block topbar_title %}Patient Profile{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div style="display:flex;align-items:center;gap:16px">
+    <div class="profile-avatar">{{ patient.initials }}</div>
+    <div>
+      <div class="page-title">{{ patient.full_name }}</div>
+      <div style="display:flex;gap:8px;margin-top:6px;align-items:center">
+        <span style="font-size:12.5px;font-weight:600;color:var(--c-primary)">{{ patient.patient_id }}</span>
+        {% if patient.blood_group %}<span class="hms-badge blood">{{ patient.blood_group }}</span>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px">
+    <a href="{% url 'appointments:create' %}?patient={{ patient.pk }}" class="btn-hms btn-primary-hms sm"><i class="fas fa-calendar-plus"></i>Book Appointment</a>
+    <a href="{% url 'patients:update' patient.pk %}" class="btn-hms btn-ghost sm"><i class="fas fa-edit"></i>Edit</a>
+    <a href="{% url 'patients:list' %}" class="btn-hms btn-ghost sm"><i class="fas fa-arrow-left"></i>Back</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-4"><div class="stat-card green" style="padding:16px"><div class="stat-icon green" style="width:40px;height:40px;font-size:15px"><i class="fas fa-check-circle"></i></div><div><div class="stat-val" style="font-size:22px">{{ stats.completed }}</div><div class="stat-lbl">Completed Visits</div></div></div></div>
+  <div class="col-sm-4"><div class="stat-card orange" style="padding:16px"><div class="stat-icon orange" style="width:40px;height:40px;font-size:15px"><i class="fas fa-clock"></i></div><div><div class="stat-val" style="font-size:22px">{{ stats.pending }}</div><div class="stat-lbl">Pending / Upcoming</div></div></div></div>
+  <div class="col-sm-4"><div class="stat-card blue" style="padding:16px"><div class="stat-icon blue" style="width:40px;height:40px;font-size:15px"><i class="fas fa-calendar-alt"></i></div><div><div class="stat-val" style="font-size:22px">{{ stats.total }}</div><div class="stat-lbl">Total Appointments</div></div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="hms-card mb-3">
+      <div class="hms-card-header"><div class="hms-card-title"><i class="fas fa-id-card"></i>Personal Info</div></div>
+      <div class="hms-card-body">
+        <div class="info-row"><span class="info-label">Date of Birth</span><span class="info-val">{{ patient.date_of_birth }}</span></div>
+        <div class="info-row"><span class="info-label">Age</span><span class="info-val">{{ patient.age }} years</span></div>
+        <div class="info-row"><span class="info-label">Gender</span><span class="info-val">{{ patient.get_gender_display }}</span></div>
+        <div class="info-row"><span class="info-label">Phone</span><span class="info-val">{{ patient.phone }}</span></div>
+        <div class="info-row"><span class="info-label">Email</span><span class="info-val" style="word-break:break-all">{{ patient.email }}</span></div>
+        <div class="divider"></div>
+        <div class="info-row"><span class="info-label">Address</span><span class="info-val">{{ patient.address }}</span></div>
+        <div class="info-row"><span class="info-label">City / State</span><span class="info-val">{{ patient.city }}, {{ patient.state }}</span></div>
+        {% if patient.pincode %}<div class="info-row"><span class="info-label">Pincode</span><span class="info-val">{{ patient.pincode }}</span></div>{% endif %}
+        {% if patient.emergency_contact_name %}
+        <div class="divider"></div>
+        <div class="info-row"><span class="info-label">Emergency Contact</span><span class="info-val">{{ patient.emergency_contact_name }}</span></div>
+        <div class="info-row"><span class="info-label">Emergency Phone</span><span class="info-val">{{ patient.emergency_contact_phone }}</span></div>
+        {% endif %}
+      </div>
+    </div>
+    {% if patient.allergies or patient.medical_history %}
+    <div class="hms-card">
+      <div class="hms-card-header"><div class="hms-card-title"><i class="fas fa-heartbeat"></i>Medical Info</div></div>
+      <div class="hms-card-body">
+        {% if patient.allergies %}<div class="mb-3"><div class="info-label" style="margin-bottom:6px">Allergies</div><div style="background:#fef2f2;border-radius:8px;padding:10px;font-size:13px;border:1px solid #fecaca">{{ patient.allergies }}</div></div>{% endif %}
+        {% if patient.medical_history %}<div><div class="info-label" style="margin-bottom:6px">Medical History</div><div style="background:#f8fafc;border-radius:8px;padding:10px;font-size:13px;border:1px solid var(--border)">{{ patient.medical_history }}</div></div>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  <div class="col-lg-8">
+    <div class="hms-card mb-3">
+      <div class="hms-card-header"><div class="hms-card-title"><i class="fas fa-calendar-alt"></i>Appointment History</div></div>
+      <div class="hms-card-body p0">
+        <table class="hms-table">
+          <thead><tr><th>ID</th><th>Date</th><th>Doctor</th><th>Type</th><th>Status</th><th>Fee</th></tr></thead>
+          <tbody>
+          {% for a in appts %}
+          <tr>
+            <td><a href="{% url 'appointments:detail' a.pk %}" style="color:var(--c-primary);font-weight:700;text-decoration:none;font-size:12px">{{ a.appointment_id }}</a></td>
+            <td class="fs-13">{{ a.appointment_date }}</td>
+            <td class="fs-13">{{ a.doctor.full_name }}</td>
+            <td class="fs-12">{{ a.get_apt_type_display }}</td>
+            <td><span class="hms-badge {{ a.status }}">{{ a.get_status_display }}</span></td>
+            <td><div class="fs-13 fw-600">₹{{ a.fee_amount }}</div><div class="fs-12" style="color:{% if a.fee_paid %}var(--c-success){% else %}var(--c-danger){% endif %}">{% if a.fee_paid %}Paid{% else %}Unpaid{% endif %}</div></td>
+          </tr>
+          {% empty %}<tr><td colspan="6"><div class="empty-state" style="padding:30px"><i class="fas fa-calendar-times"></i><p>No appointments yet</p></div></td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% if records %}
+    <div class="hms-card">
+      <div class="hms-card-header"><div class="hms-card-title"><i class="fas fa-file-medical"></i>Medical Records</div></div>
+      <div class="hms-card-body p0">
+        {% for r in records %}
+        <div style="padding:14px 22px;border-bottom:1px solid #f1f5f9">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span class="fw-600 fs-13">{{ r.visit_date }} — {{ r.doctor.full_name }}</span>
+          </div>
+          <div class="fs-12 text-muted-hms">{{ r.diagnosis|truncatechars:120 }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

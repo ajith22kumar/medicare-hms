@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}{{ apt.appointment_id }}{% endblock %}
+{% block topbar_title %}Appointment Detail{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">{{ apt.appointment_id }}</div>
+    <div style="margin-top:6px;display:flex;gap:8px;align-items:center">
+      <span class="hms-badge {{ apt.status }}">{{ apt.get_status_display }}</span>
+      <span class="hms-badge {{ apt.priority }}">{{ apt.get_priority_display }}</span>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px">
+    {% if apt.status == 'pending' %}<a href="{% url 'appointments:confirm' apt.pk %}" class="btn-hms btn-ghost sm"><i class="fas fa-check"></i>Confirm</a>{% endif %}
+    {% if apt.status in 'pending,confirmed' %}
+    <a href="{% url 'appointments:complete' apt.pk %}" class="btn-hms btn-success-hms sm"><i class="fas fa-clipboard-check"></i>Complete</a>
+    <a href="{% url 'appointments:update' apt.pk %}" class="btn-hms btn-ghost sm"><i class="fas fa-edit"></i>Edit</a>
+    <a href="{% url 'appointments:cancel' apt.pk %}" class="btn-hms btn-danger-hms sm"><i class="fas fa-times"></i>Cancel</a>
+    {% endif %}
+    <a href="{% url 'appointments:list' %}" class="btn-hms btn-ghost sm"><i class="fas fa-arrow-left"></i>Back</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="hms-card mb-3">
+      <div class="hms-card-header"><div class="hms-card-title"><i class="fas fa-calendar-check"></i>Appointment Details</div></div>
+      <div class="hms-card-body">
+        <div class="row g-3">
+          <div class="col-sm-6"><div class="info-row"><span class="info-label">Date</span><span class="info-val">{{ apt.appointment_date }}</span></div></div>
+          <div class="col-sm-6"><div class="info-row"><span class="info-label">Time</span><span class="info-val">{{ apt.appointment_time|time:"H:i" }}</span></div></div>
+          <div class="col-sm-6"><div class="info-row"><span class="info-label">Type</span><span class="info-val">{{ apt.get_apt_type_display }}</span></div></div>
+          <div class="col-sm-6"><div class="info-row"><span class="info-label">Created</span><span class="info-val">{{ apt.created_at|date:"d M Y, H:i" }}</span></div></div>
+          {% if apt.symptoms %}
+          <div class="col-12">
+            <div class="info-label">Symptoms / Reason</div>
+            <div style="background:#f8fafc;border-radius:8px;padding:12px;font-size:13.5px;margin-top:4px;border:1px solid var(--border)">{{ apt.symptoms }}</div>
+          </div>
+          {% endif %}
+          {% if apt.notes %}
+          <div class="col-12">
+            <div class="info-label">Notes</div>
+            <div style="background:#f8fafc;border-radius:8px;padding:12px;font-size:13.5px;margin-top:4px;border:1px solid var(--border)">{{ apt.notes }}</div>
+          </div>
+          {% endif %}
+          {% if apt.diagnosis %}
+          <div class="col-12">
+            <div class="info-label">Diagnosis</div>
+            <div style="background:#eff6ff;border-radius:8px;padding:12px;font-size:13.5px;margin-top:4px;border:1px solid #bfdbfe">{{ apt.diagnosis }}</div>
+          </div>
+          {% endif %}
+          {% if apt.prescription %}
+          <div class="col-12">
+            <div class="info-label">Prescription</div>
+            <div style="background:#f0fdf4;border-radius:8px;padding:12px;font-size:13.5px;margin-top:4px;border:1px solid #bbf7d0">{{ apt.prescription }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {% if record %}
+    <div class="hms-card">
+      <div class="hms-card-header"><div class="hms-card-title"><i class="fas fa-file-medical"></i>Medical Record</div></div>
+      <div class="hms-card-body">
+        <div class="row g-3">
+          <div class="col-12"><div class="info-label">Chief Complaint</div><div style="font-size:13.5px;margin-top:4px">{{ record.chief_complaint }}</div></div>
+          <div class="col-12"><div class="info-label">Diagnosis</div><div style="background:#eff6ff;border-radius:8px;padding:12px;font-size:13.5px;margin-top:4px;border:1px solid #bfdbfe">{{ record.diagnosis }}</div></div>
+          <div class="col-12"><div class="info-label">Treatment Plan</div><div style="font-size:13.5px;margin-top:4px">{{ record.treatment_plan }}</div></div>
+          {% if record.medications %}<div class="col-12"><div class="info-label">Medications</div><div style="background:#f0fdf4;border-radius:8px;padding:12px;font-size:13.5px;margin-top:4px;border:1px solid #bbf7d0">{{ record.medications }}</div></div>{% endif %}
+          {% if record.lab_results %}<div class="col-12"><div class="info-label">Lab Results</div><div style="font-size:13.5px;margin-top:4px">{{ record.lab_results }}</div></div>{% endif %}
+          {% if record.follow_up_date %}<div class="col-sm-6"><div class="info-row"><span class="info-label">Follow-up Date</span><span class="info-val">{{ record.follow_up_date }}</span></div></div>{% endif %}
+          {% if record.follow_up_notes %}<div class="col-12"><div class="info-label">Follow-up Notes</div><div style="font-size:13.5px;margin-top:4px">{{ record.follow_up_notes }}</div></div>{% endif %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-4">
+    <div class="hms-card mb-3">
+      <div class="hms-card-header"><div class="hms-card-title"><i class="fas fa-user"></i>Patient</div></div>
+      <div class="hms-card-body">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+          <div class="profile-avatar" style="width:52px;height:52px;font-size:18px">{{ apt.patient.initials }}</div>
+          <div>
+            <div class="fw-700" style="font-size:15px">{{ apt.patient.full_name }}</div>
+            <div class="fs-12 text-muted-hms">{{ apt.patient.patient_id }}</div>
+          </div>
+        </div>
+        <div class="info-row"><span class="info-label">Phone</span><span class="info-val">{{ apt.patient.phone }}</span></div>
+        <div class="info-row"><span class="info-label">Age</span><span class="info-val">{{ apt.patient.age }} yrs</span></div>
+        <div class="info-row"><span class="info-label">Blood Group</span><span class="info-val">{% if apt.patient.blood_group %}<span class="hms-badge blood">{{ apt.patient.blood_group }}</span>{% else %}—{% endif %}</span></div>
+        <a href="{% url 'patients:detail' apt.patient.pk %}" class="btn-hms btn-ghost sm" style="width:100%;justify-content:center;margin-top:8px">View Patient Profile</a>
+      </div>
+    </div>
+
+    <div class="hms-card mb-3">
+      <div class="hms-card-header"><div class="hms-card-title"><i class="fas fa-user-md"></i>Doctor</div></div>
+      <div class="hms-card-body">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+          <div class="profile-avatar" style="width:52px;height:52px;font-size:18px">{{ apt.doctor.initials }}</div>
+          <div>
+            <div class="fw-700" style="font-size:15px">{{ apt.doctor.full_name }}</div>
+            <div class="fs-12 text-muted-hms">{{ apt.doctor.specialization }}</div>
+          </div>
+        </div>
+        <div class="info-row"><span class="info-label">Department</span><span class="info-val">{{ apt.doctor.department }}</span></div>
+        <div class="info-row"><span class="info-label">License</span><span class="info-val">{{ apt.doctor.license_number }}</span></div>
+        <a href="{% url 'doctors:detail' apt.doctor.pk %}" class="btn-hms btn-ghost sm" style="width:100%;justify-content:center;margin-top:8px">View Doctor Profile</a>
+      </div>
+    </div>
+
+    <div class="hms-card">
+      <div class="hms-card-header"><div class="hms-card-title"><i class="fas fa-rupee-sign"></i>Fee</div></div>
+      <div class="hms-card-body">
+        <div style="text-align:center;padding:10px 0">
+          <div style="font-size:32px;font-weight:800;color:var(--c-primary)">₹{{ apt.fee_amount }}</div>
+          <div style="margin-top:8px">
+            <span class="hms-badge {% if apt.fee_paid %}confirmed{% else %}cancelled{% endif %}" style="font-size:13px;padding:5px 14px">
+              {% if apt.fee_paid %}✓ Paid{% else %}✗ Unpaid{% endif %}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

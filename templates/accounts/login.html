@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Login — MediCare HMS</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;min-height:100vh;display:flex;background:#070d1f}
+.left-panel{flex:1;background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 50%,#0f172a 100%);display:flex;align-items:center;justify-content:center;padding:48px;position:relative;overflow:hidden}
+.left-panel::before{content:'';position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(37,99,235,.2),transparent 70%);top:-100px;left:-100px}
+.left-inner{position:relative;z-index:1;max-width:420px;width:100%}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:48px}
+.brand-icon{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#2563eb,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff}
+.brand-name{font-family:'Plus Jakarta Sans',sans-serif;font-size:24px;font-weight:800;color:#fff}
+.brand-sub{font-size:10px;color:rgba(255,255,255,.4);letter-spacing:2px;text-transform:uppercase}
+.hero-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:34px;font-weight:800;color:#fff;line-height:1.2;margin-bottom:14px}
+.hero-title span{background:linear-gradient(90deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{color:rgba(255,255,255,.55);font-size:14px;line-height:1.7;margin-bottom:32px}
+.feature-item{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.feature-dot{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.feature-text{color:rgba(255,255,255,.7);font-size:13.5px}
+.right-panel{width:460px;flex-shrink:0;background:#fff;display:flex;align-items:center;justify-content:center;padding:48px 44px}
+.login-box{width:100%}
+.login-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:26px;font-weight:800;color:#0f172a;margin-bottom:4px}
+.login-sub{font-size:13.5px;color:#94a3b8;margin-bottom:30px}
+.fl{display:flex;flex-direction:column;gap:4px;margin-bottom:16px}
+label{font-size:12.5px;font-weight:600;color:#374151}
+.inp{border:1.5px solid #e2e8f0;border-radius:9px;padding:11px 14px 11px 40px;font-size:14px;font-family:'Inter',sans-serif;transition:all .2s;outline:none;width:100%}
+.inp:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.inp-wrap{position:relative}
+.inp-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:14px}
+.btn-login{width:100%;padding:13px;border:none;border-radius:9px;cursor:pointer;font-size:15px;font-weight:700;color:#fff;margin-top:6px;background:linear-gradient(135deg,#2563eb,#7c3aed);transition:opacity .2s}
+.btn-login:hover{opacity:.9}
+.hint{text-align:center;font-size:12px;color:#cbd5e1;margin-top:18px}
+.hint strong{color:#94a3b8}
+.err{background:#fef2f2;border:1px solid #fecaca;border-radius:9px;padding:11px 14px;font-size:13px;color:#991b1b;margin-bottom:16px}
+@media(max-width:768px){.left-panel{display:none}.right-panel{width:100%}}
+</style>
+</head>
+<body>
+<div class="left-panel">
+  <div class="left-inner">
+    <div class="brand"><div class="brand-icon"><i class="fas fa-heartbeat"></i></div><div><div class="brand-name">MediCare HMS</div><div class="brand-sub">Hospital Management</div></div></div>
+    <h1 class="hero-title">Modern Healthcare <span>Management</span></h1>
+    <p class="hero-sub">Streamline appointments, patient records, and analytics — all in one system.</p>
+    <div class="feature-item"><div class="feature-dot"><i class="fas fa-calendar-check" style="color:#60a5fa"></i></div><span class="feature-text">Smart appointment booking & queue management</span></div>
+    <div class="feature-item"><div class="feature-dot"><i class="fas fa-users" style="color:#a78bfa"></i></div><span class="feature-text">Complete patient & doctor records</span></div>
+    <div class="feature-item"><div class="feature-dot"><i class="fas fa-chart-line" style="color:#34d399"></i></div><span class="feature-text">Real-time analytics & revenue reports</span></div>
+    <div class="feature-item"><div class="feature-dot"><i class="fas fa-file-medical" style="color:#fb923c"></i></div><span class="feature-text">Secure medical records & prescriptions</span></div>
+  </div>
+</div>
+<div class="right-panel">
+  <div class="login-box">
+    <div class="login-title">Welcome back</div>
+    <div class="login-sub">Sign in to your HMS account</div>
+    {% if form.errors %}<div class="err"><i class="fas fa-exclamation-circle" style="margin-right:8px"></i>Invalid username or password.</div>{% endif %}
+    <form method="post">{% csrf_token %}
+      <div class="fl"><label>Username</label><div class="inp-wrap"><i class="fas fa-user inp-icon"></i><input type="text" name="username" class="inp" placeholder="Enter username" required autofocus></div></div>
+      <div class="fl"><label>Password</label><div class="inp-wrap"><i class="fas fa-lock inp-icon"></i><input type="password" name="password" class="inp" placeholder="Enter password" required></div></div>
+      <button type="submit" class="btn-login"><i class="fas fa-sign-in-alt" style="margin-right:8px"></i>Sign In</button>
+    </form>
+    <div class="hint">Default: <strong>admin</strong> / <strong>admin123</strong></div>
+  </div>
+</div>
+</body>
+</html>

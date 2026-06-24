@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block topbar_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-6">
+  <div class="hms-card">
+    <div class="hms-card-header"><div class="hms-card-title"><i class="fas fa-hospital"></i>{{ title }}</div></div>
+    <div class="hms-card-body">
+      <form method="post">{% csrf_token %}
+        <div class="mb-3"><label class="hms-label">Department Name *</label>{{ form.name }}</div>
+        <div class="mb-3"><label class="hms-label">Description</label>{{ form.description }}</div>
+        <div class="row g-3 mb-4">
+          <div class="col-6"><label class="hms-label">Icon Class (FontAwesome)</label>{{ form.icon }}</div>
+          <div class="col-6"><label class="hms-label">Color</label>{{ form.color }}</div>
+        </div>
+        <div style="display:flex;gap:10px;padding-top:8px;border-top:1px solid var(--border)">
+          <button type="submit" class="btn-hms btn-primary-hms"><i class="fas fa-save"></i>Save</button>
+          <a href="{% url 'doctors:dept_list' %}" class="btn-hms btn-ghost">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>{% block title %}MediCare HMS{% endblock %}</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== VARIABLES ===== */
+:root{
+  --c-primary:#2563eb;--c-primary-light:#eff6ff;--c-primary-dark:#1d4ed8;
+  --c-teal:#0891b2;--c-teal-light:#ecfeff;
+  --c-success:#059669;--c-success-light:#ecfdf5;
+  --c-warning:#d97706;--c-warning-light:#fffbeb;
+  --c-danger:#dc2626;--c-danger-light:#fef2f2;
+  --c-purple:#7c3aed;--c-purple-light:#f5f3ff;
+  --c-rose:#e11d48;--c-rose-light:#fff1f2;
+  --sidebar-w:268px;
+  --topbar-h:62px;
+  --bg:#f0f4f8;
+  --surface:#ffffff;
+  --border:#e2e8f0;
+  --text-primary:#0f172a;
+  --text-secondary:#475569;
+  --text-muted:#94a3b8;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.05);
+  --shadow:0 4px 6px -1px rgba(0,0,0,.07),0 2px 4px -2px rgba(0,0,0,.05);
+  --shadow-lg:0 10px 15px -3px rgba(0,0,0,.08),0 4px 6px -4px rgba(0,0,0,.04);
+  --radius:12px;
+  --radius-sm:8px;
+  --radius-xs:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text-primary);min-height:100vh}
+
+/* ===== SIDEBAR ===== */
+.sidebar{
+  position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);
+  background:linear-gradient(180deg,#0f172a 0%,#1e1b4b 100%);
+  display:flex;flex-direction:column;z-index:900;overflow-y:auto;
+  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.1) transparent;
+}
+.sb-brand{
+  padding:22px 24px;border-bottom:1px solid rgba(255,255,255,.06);
+  display:flex;align-items:center;gap:12px;flex-shrink:0;
+}
+.sb-brand-icon{
+  width:40px;height:40px;border-radius:11px;flex-shrink:0;
+  background:linear-gradient(135deg,#2563eb,#7c3aed);
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;color:#fff;box-shadow:0 4px 10px rgba(37,99,235,.4);
+}
+.sb-brand-name{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:17px;color:#fff;line-height:1.1}
+.sb-brand-sub{font-size:9.5px;color:rgba(255,255,255,.35);letter-spacing:1.5px;text-transform:uppercase}
+.sb-section{padding:20px 14px 6px}
+.sb-section-label{font-size:9.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.25);padding:0 10px;margin-bottom:4px}
+.sb-nav{list-style:none;display:flex;flex-direction:column;gap:1px}
+.sb-link{
+  display:flex;align-items:center;gap:10px;padding:9px 12px;
+  color:rgba(255,255,255,.55);text-decoration:none;border-radius:9px;
+  font-size:13.5px;font-weight:500;transition:all .18s;position:relative;
+}
+.sb-link:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.9)}
+.sb-link.active{background:linear-gradient(90deg,rgba(37,99,235,.35),rgba(37,99,235,.15));color:#93c5fd;box-shadow:inset 3px 0 0 #3b82f6}
+.sb-link .sb-icon{width:20px;text-align:center;font-size:14px;flex-shrink:0}
+.sb-link .sb-badge{margin-left:auto;background:rgba(239,68,68,.8);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:20px}
+.sb-footer{margin-top:auto;padding:14px;border-top:1px solid rgba(255,255,255,.06)}
+.sb-user{display:flex;align-items:center;gap:10px;padding:10px;border-radius:9px;cursor:pointer;transition:background .18s}
+.sb-user:hover{background:rgba(255,255,255,.06)}
+.sb-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#7c3aed);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;flex-shrink:0}
+.sb-user-name{font-size:13px;font-weight:600;color:rgba(255,255,255,.85)}
+.sb-user-role{font-size:11px;color:rgba(255,255,255,.35)}
+
+/* ===== MAIN ===== */
+.main{margin-left:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column}
+
+/* ===== TOPBAR ===== */
+.topbar{
+  height:var(--topbar-h);background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;padding:0 28px;
+  position:sticky;top:0;z-index:800;box-shadow:var(--shadow-sm);
+}
+.topbar-left{display:flex;align-items:center;gap:8px}
+.topbar-page{font-size:15px;font-weight:600;color:var(--text-primary)}
+.topbar-breadcrumb{font-size:12px;color:var(--text-muted);margin-top:1px}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.tb-btn{
+  width:36px;height:36px;border-radius:9px;background:var(--bg);border:none;
+  display:flex;align-items:center;justify-content:center;color:var(--text-secondary);
+  font-size:14px;cursor:pointer;transition:all .15s;text-decoration:none;
+}
+.tb-btn:hover{background:var(--border);color:var(--text-primary)}
+.tb-avatar{
+  width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#7c3aed);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;cursor:pointer;
+}
+
+/* ===== PAGE CONTENT ===== */
+.page-content{flex:1;padding:26px 28px}
+
+/* ===== STAT CARDS ===== */
+.stat-card{
+  background:var(--surface);border-radius:var(--radius);padding:22px;
+  box-shadow:var(--shadow);border:1px solid var(--border);
+  display:flex;align-items:flex-start;gap:16px;position:relative;overflow:hidden;
+}
+.stat-card::after{content:'';position:absolute;right:-10px;bottom:-10px;width:70px;height:70px;border-radius:50%;opacity:.06}
+.stat-card.blue::after{background:#2563eb}
+.stat-card.teal::after{background:#0891b2}
+.stat-card.green::after{background:#059669}
+.stat-card.purple::after{background:#7c3aed}
+.stat-card.orange::after{background:#ea580c}
+.stat-card.rose::after{background:#e11d48}
+.stat-icon{width:48px;height:48px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.stat-icon.blue{background:var(--c-primary-light);color:var(--c-primary)}
+.stat-icon.teal{background:var(--c-teal-light);color:var(--c-teal)}
+.stat-icon.green{background:var(--c-success-light);color:var(--c-success)}
+.stat-icon.purple{background:var(--c-purple-light);color:var(--c-purple)}
+.stat-icon.orange{background:#fff7ed;color:#ea580c}
+.stat-icon.rose{background:var(--c-rose-light);color:var(--c-rose)}
+.stat-val{font-size:28px;font-weight:800;line-height:1;color:var(--text-primary)}
+.stat-lbl{font-size:12px;color:var(--text-muted);margin-top:3px;font-weight:500}
+.stat-trend{font-size:11px;margin-top:6px;display:flex;align-items:center;gap:3px}
+.stat-trend.up{color:var(--c-success)}
+.stat-trend.dn{color:var(--c-danger)}
+
+/* ===== CARD ===== */
+.hms-card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border)}
+.hms-card-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 22px;border-bottom:1px solid var(--border);
+}
+.hms-card-title{font-size:14px;font-weight:600;color:var(--text-primary);display:flex;align-items:center;gap:8px}
+.hms-card-title i{color:var(--c-primary)}
+.hms-card-body{padding:20px 22px}
+.hms-card-body.p0{padding:0}
+
+/* ===== TABLE ===== */
+.hms-table{width:100%;border-collapse:collapse}
+.hms-table thead th{
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;
+  color:var(--text-muted);background:#f8fafc;padding:11px 16px;border-bottom:1px solid var(--border);white-space:nowrap;
+}
+.hms-table thead th:first-child{padding-left:22px;border-radius:var(--radius-sm) 0 0 0}
+.hms-table thead th:last-child{padding-right:22px;border-radius:0 var(--radius-sm) 0 0}
+.hms-table tbody tr{border-bottom:1px solid #f1f5f9;transition:background .12s}
+.hms-table tbody tr:hover{background:#f8fafc}
+.hms-table tbody tr:last-child{border-bottom:none}
+.hms-table td{padding:12px 16px;font-size:13.5px;color:var(--text-primary);vertical-align:middle}
+.hms-table td:first-child{padding-left:22px}
+.hms-table td:last-child{padding-right:22px}
+
+/* ===== BADGES ===== */
+.hms-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.hms-badge.pending   {background:#fef3c7;color:#92400e}
+.hms-badge.confirmed {background:#d1fae5;color:#065f46}
+.hms-badge.completed {background:#dbeafe;color:#1e40af}
+.hms-badge.cancelled {background:#fee2e2;color:#991b1b}
+.hms-badge.no_show   {background:#f1f5f9;color:#475569}
+.hms-badge.active    {background:#d1fae5;color:#065f46}
+.hms-badge.inactive  {background:#fee2e2;color:#991b1b}
+.hms-badge.on_leave  {background:#fef3c7;color:#92400e}
+.hms-badge.urgent    {background:#fee2e2;color:#991b1b}
+.hms-badge.high      {background:#fef3c7;color:#92400e}
+.hms-badge.normal    {background:#f0f9ff;color:#0369a1}
+.hms-badge.low       {background:#f1f5f9;color:#475569}
+.hms-badge.blood     {background:#fce7f3;color:#9d174d}
+
+/* ===== FORM ===== */
+.hms-input{border:1.5px solid var(--border)!important;border-radius:var(--radius-sm)!important;font-size:13.5px!important;padding:9px 13px!important;transition:all .18s!important;background:var(--surface)!important}
+.hms-input:focus{border-color:var(--c-primary)!important;box-shadow:0 0 0 3px rgba(37,99,235,.1)!important;outline:none!important}
+.hms-label{font-size:12.5px;font-weight:600;color:var(--text-secondary);margin-bottom:5px;display:block}
+.form-section-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* ===== BUTTONS ===== */
+.btn-hms{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--radius-sm);font-size:13.5px;font-weight:600;cursor:pointer;transition:all .18s;border:none;text-decoration:none}
+.btn-hms.sm{padding:5px 12px;font-size:12.5px}
+.btn-hms.xs{padding:4px 9px;font-size:11.5px;border-radius:6px}
+.btn-primary-hms{background:var(--c-primary);color:#fff}
+.btn-primary-hms:hover{background:var(--c-primary-dark);color:#fff}
+.btn-success-hms{background:var(--c-success);color:#fff}
+.btn-success-hms:hover{background:#047857;color:#fff}
+.btn-danger-hms{background:var(--c-danger);color:#fff}
+.btn-danger-hms:hover{background:#b91c1c;color:#fff}
+.btn-ghost{background:transparent;color:var(--text-secondary);border:1.5px solid var(--border)}
+.btn-ghost:hover{background:var(--bg);color:var(--text-primary);text-decoration:none}
+.btn-warning-hms{background:var(--c-warning);color:#fff}
+.btn-warning-hms:hover{background:#b45309;color:#fff}
+
+/* ===== MISC ===== */
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.page-title{font-size:22px;font-weight:800;color:var(--text-primary);line-height:1}
+.page-sub{font-size:13px;color:var(--text-muted);margin-top:3px}
+.empty-state{text-align:center;padding:60px 20px}
+.empty-state i{font-size:40px;color:var(--text-muted);margin-bottom:12px;display:block}
+.empty-state p{color:var(--text-muted);font-size:14px}
+.avatar-circle{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex-shrink:0;background:linear-gradient(135deg,#2563eb,#7c3aed)}
+.text-primary-hms{color:var(--c-primary)!important}
+.fw-700{font-weight:700}
+.fw-600{font-weight:600}
+.fs-12{font-size:12px}
+.fs-13{font-size:13px}
+.fs-14{font-size:14px}
+.text-muted-hms{color:var(--text-muted)}
+.filter-bar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:18px}
+.divider{height:1px;background:var(--border);margin:16px 0}
+.info-row{display:flex;gap:8px;margin-bottom:10px;font-size:13px}
+.info-row .info-label{color:var(--text-muted);min-width:130px;flex-shrink:0}
+.info-row .info-val{color:var(--text-primary);font-weight:500}
+.profile-avatar{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#fff;background:linear-gradient(135deg,#2563eb,#7c3aed);flex-shrink:0}
+</style>
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-brand-icon"><i class="fas fa-heartbeat"></i></div>
+    <div>
+      <div class="sb-brand-name">MediCare</div>
+      <div class="sb-brand-sub">Hospital Management</div>
+    </div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-section-label">Overview</div>
+    <ul class="sb-nav">
+      <li><a href="{% url 'analytics:dashboard' %}" class="sb-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><span class="sb-icon"><i class="fas fa-th-large"></i></span>Dashboard</a></li>
+      <li><a href="{% url 'appointments:today' %}" class="sb-link {% if request.resolver_match.url_name == 'today' %}active{% endif %}"><span class="sb-icon"><i class="fas fa-calendar-day"></i></span>Today's Queue</a></li>
+    </ul>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-section-label">Management</div>
+    <ul class="sb-nav">
+      <li><a href="{% url 'appointments:list' %}" class="sb-link {% if request.resolver_match.namespace == 'appointments' and request.resolver_match.url_name != 'today' %}active{% endif %}"><span class="sb-icon"><i class="fas fa-calendar-alt"></i></span>Appointments</a></li>
+      <li><a href="{% url 'patients:list' %}" class="sb-link {% if request.resolver_match.namespace == 'patients' %}active{% endif %}"><span class="sb-icon"><i class="fas fa-users"></i></span>Patients</a></li>
+      <li><a href="{% url 'doctors:list' %}" class="sb-link {% if request.resolver_match.namespace == 'doctors' and 'dept' not in request.resolver_match.url_name %}active{% endif %}"><span class="sb-icon"><i class="fas fa-user-md"></i></span>Doctors</a></li>
+      <li><a href="{% url 'doctors:dept_list' %}" class="sb-link {% if 'dept' in request.resolver_match.url_name %}active{% endif %}"><span class="sb-icon"><i class="fas fa-hospital"></i></span>Departments</a></li>
+    </ul>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-section-label">Reporting</div>
+    <ul class="sb-nav">
+      <li><a href="{% url 'analytics:reports' %}" class="sb-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}"><span class="sb-icon"><i class="fas fa-chart-bar"></i></span>Reports</a></li>
+      <li><a href="/api/" class="sb-link"><span class="sb-icon"><i class="fas fa-code"></i></span>REST API</a></li>
+      <li><a href="/admin/" class="sb-link"><span class="sb-icon"><i class="fas fa-cog"></i></span>Admin Panel</a></li>
+    </ul>
+  </div>
+
+  <div class="sb-footer">
+    <div class="sb-user">
+      <div class="sb-avatar">{{ user.username|first|upper }}</div>
+      <div style="flex:1;min-width:0">
+        <div class="sb-user-name">{{ user.username|title }}</div>
+        <div class="sb-user-role">{% if user.is_superuser %}Super Admin{% else %}Staff{% endif %}</div>
+      </div>
+      <a href="{% url 'logout' %}" style="color:rgba(255,255,255,.35);font-size:14px"><i class="fas fa-sign-out-alt"></i></a>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div>
+        <div class="topbar-page">{% block topbar_title %}{% endblock %}</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <a href="{% url 'appointments:create' %}" class="btn-hms btn-primary-hms sm"><i class="fas fa-plus"></i>New Appointment</a>
+      <a href="{% url 'patients:create' %}" class="tb-btn" title="Register Patient"><i class="fas fa-user-plus"></i></a>
+      <div class="tb-avatar">{{ user.username|first|upper }}</div>
+    </div>
+  </header>
+
+  <!-- MESSAGES -->
+  {% if messages %}
+  <div style="padding:12px 28px 0">
+    {% for msg in messages %}
+    <div class="alert alert-{% if msg.tags == 'error' %}danger{% elif msg.tags == 'warning' %}warning{% else %}{{ msg.tags|default:'info' }}{% endif %} alert-dismissible fade show" style="border-radius:var(--radius-sm);font-size:13.5px;border:none;box-shadow:var(--shadow-sm)">
+      {{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- CONTENT -->
+  <main class="page-content">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+{% else %}
+{% block auth_content %}{% endblock %}
+{% endif %}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.color = '#94a3b8';
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

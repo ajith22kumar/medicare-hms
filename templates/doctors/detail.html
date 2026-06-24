@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}{{ doctor.full_name }}{% endblock %}
+{% block topbar_title %}Doctor Profile{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div style="display:flex;align-items:center;gap:16px">
+    {% if doctor.photo %}<img src="{{ doctor.photo.url }}" style="width:72px;height:72px;border-radius:50%;object-fit:cover">
+    {% else %}<div class="profile-avatar">{{ doctor.initials }}</div>{% endif %}
+    <div>
+      <div class="page-title">{{ doctor.full_name }}</div>
+      <div style="margin-top:5px;display:flex;gap:8px;align-items:center">
+        <span class="fs-13 text-muted-hms">{{ doctor.specialization }}</span>
+        <span class="hms-badge {{ doctor.status }}">{{ doctor.get_status_display }}</span>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px">
+    <a href="{% url 'doctors:update' doctor.pk %}" class="btn-hms btn-ghost sm"><i class="fas fa-edit"></i>Edit</a>
+    <a href="{% url 'doctors:schedule' doctor.pk %}" class="btn-hms btn-ghost sm"><i class="fas fa-calendar-week"></i>Schedule</a>
+    <a href="{% url 'doctors:delete' doctor.pk %}" class="btn-hms btn-danger-hms sm"><i class="fas fa-trash"></i>Delete</a>
+    <a href="{% url 'doctors:list' %}" class="btn-hms btn-ghost sm"><i class="fas fa-arrow-left"></i>Back</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-sm-4"><div class="stat-card blue" style="padding:16px"><div class="stat-icon blue" style="width:40px;height:40px;font-size:15px"><i class="fas fa-calendar-check"></i></div><div><div class="stat-val" style="font-size:22px">{{ stats.total }}</div><div class="stat-lbl">Total Appointments</div></div></div></div>
+  <div class="col-sm-4"><div class="stat-card green" style="padding:16px"><div class="stat-icon green" style="width:40px;height:40px;font-size:15px"><i class="fas fa-check-circle"></i></div><div><div class="stat-val" style="font-size:22px">{{ stats.completed }}</div><div class="stat-lbl">Completed</div></div></div></div>
+  <div class="col-sm-4"><div class="stat-card orange" style="padding:16px"><div class="stat-icon orange" style="width:40px;height:40px;font-size:15px"><i class="fas fa-clock"></i></div><div><div class="stat-val" style="font-size:22px">{{ stats.pending }}</div><div class="stat-lbl">Pending</div></div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="hms-card mb-3">
+      <div class="hms-card-header"><div class="hms-card-title"><i class="fas fa-id-badge"></i>Doctor Info</div></div>
+      <div class="hms-card-body">
+        <div class="info-row"><span class="info-label">License No.</span><span class="info-val">{{ doctor.license_number }}</span></div>
+        <div class="info-row"><span class="info-label">Qualification</span><span class="info-val">{{ doctor.qualification }}</span></div>
+        <div class="info-row"><span class="info-label">Experience</span><span class="info-val">{{ doctor.experience_years }} years</span></div>
+        <div class="info-row"><span class="info-label">Department</span><span class="info-val">{{ doctor.department|default:"—" }}</span></div>
+        <div class="info-row"><span class="info-label">Consult Fee</span><span class="info-val fw-700" style="color:var(--c-success)">₹{{ doctor.consultation_fee }}</span></div>
+        <div class="info-row"><span class="info-label">Phone</span><span class="info-val">{{ doctor.phone }}</span></div>
+        <div class="info-row"><span class="info-label">Email</span><span class="info-val" style="word-break:break-all">{{ doctor.email }}</span></div>
+        <div class="info-row"><span class="info-label">Gender</span><span class="info-val">{{ doctor.get_gender_display }}</span></div>
+        {% if doctor.bio %}<div class="divider"></div><p style="font-size:13px;color:var(--text-secondary)">{{ doctor.bio }}</p>{% endif %}
+      </div>
+    </div>
+    <div class="hms-card">
+      <div class="hms-card-header"><div class="hms-card-title"><i class="fas fa-clock"></i>Weekly Schedule</div></div>
+      <div class="hms-card-body p0">
+        {% for s in schedules %}
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 22px;border-bottom:1px solid #f1f5f9;font-size:13px">
+          <span class="fw-600">{{ s.get_day_of_week_display }}</span>
+          <span class="text-muted-hms">{{ s.start_time|time:"H:i" }} – {{ s.end_time|time:"H:i" }}</span>
+          {% if not s.is_available %}<span class="hms-badge cancelled" style="font-size:10px">Off</span>{% endif %}
+        </div>
+        {% empty %}<div class="empty-state" style="padding:20px"><i class="fas fa-calendar-times"></i><p style="font-size:12px">No schedule set</p><a href="{% url 'doctors:schedule' doctor.pk %}" class="btn-hms btn-ghost xs" style="margin-top:8px;display:inline-flex">Add Schedule</a></div>{% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="hms-card">
+      <div class="hms-card-header"><div class="hms-card-title"><i class="fas fa-calendar-alt"></i>Recent Appointments</div></div>
+      <div class="hms-card-body p0">
+        <table class="hms-table">
+          <thead><tr><th>ID</th><th>Date</th><th>Patient</th><th>Type</th><th>Status</th><th>Fee</th></tr></thead>
+          <tbody>
+          {% for a in appts %}
+          <tr>
+            <td><a href="{% url 'appointments:detail' a.pk %}" style="color:var(--c-primary);font-weight:700;text-decoration:none;font-size:12px">{{ a.appointment_id }}</a></td>
+            <td class="fs-13">{{ a.appointment_date }}</td>
+            <td><a href="{% url 'patients:detail' a.patient.pk %}" style="text-decoration:none;color:inherit;font-size:13px;font-weight:500">{{ a.patient.full_name }}</a></td>
+            <td class="fs-12">{{ a.get_apt_type_display }}</td>
+            <td><span class="hms-badge {{ a.status }}">{{ a.get_status_display }}</span></td>
+            <td><div class="fs-13 fw-600">₹{{ a.fee_amount }}</div></td>
+          </tr>
+          {% empty %}<tr><td colspan="6"><div class="empty-state" style="padding:30px"><i class="fas fa-calendar-times"></i><p>No appointments yet</p></div></td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

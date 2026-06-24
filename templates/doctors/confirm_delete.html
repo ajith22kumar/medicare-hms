@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Delete Doctor{% endblock %}
+{% block topbar_title %}Delete Doctor{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-5">
+  <div class="hms-card">
+    <div class="hms-card-header" style="border-bottom-color:#fee2e2"><div class="hms-card-title" style="color:var(--c-danger)"><i class="fas fa-trash"></i>Delete Doctor</div></div>
+    <div class="hms-card-body" style="text-align:center;padding:36px">
+      <div style="width:72px;height:72px;border-radius:50%;background:#fef2f2;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:28px;color:var(--c-danger)"><i class="fas fa-user-md"></i></div>
+      <div class="fw-700" style="font-size:16px;margin-bottom:6px">Delete {{ doctor.full_name }}?</div>
+      <div class="fs-13 text-muted-hms mb-4">This will permanently remove the doctor and all associated appointment records.</div>
+      <form method="post" style="display:flex;gap:10px;justify-content:center">{% csrf_token %}
+        <button type="submit" class="btn-hms btn-danger-hms">Delete</button>
+        <a href="{% url 'doctors:detail' doctor.pk %}" class="btn-hms btn-ghost">Cancel</a>
+      </form>
+    </div>
+  </div>
+</div></div>
+{% endblock %}

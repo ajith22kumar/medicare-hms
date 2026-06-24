@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block topbar_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="hms-card">
+  <div class="hms-card-header"><div class="hms-card-title"><i class="fas fa-user-md"></i>{{ title }}</div></div>
+  <div class="hms-card-body">
+    <form method="post" enctype="multipart/form-data">{% csrf_token %}
+      <div class="form-section-title">Personal Information</div>
+      <div class="row g-3 mb-4">
+        <div class="col-md-4"><label class="hms-label">First Name *</label>{{ form.first_name }}</div>
+        <div class="col-md-4"><label class="hms-label">Last Name *</label>{{ form.last_name }}</div>
+        <div class="col-md-4"><label class="hms-label">Gender *</label>{{ form.gender }}</div>
+        <div class="col-md-4"><label class="hms-label">Date of Birth</label>{{ form.date_of_birth }}</div>
+        <div class="col-md-4"><label class="hms-label">Phone *</label>{{ form.phone }}</div>
+        <div class="col-md-4"><label class="hms-label">Email *</label>{{ form.email }}</div>
+      </div>
+      <div class="form-section-title">Professional Details</div>
+      <div class="row g-3 mb-4">
+        <div class="col-md-4"><label class="hms-label">Department</label>{{ form.department }}</div>
+        <div class="col-md-4"><label class="hms-label">Specialization *</label>{{ form.specialization }}</div>
+        <div class="col-md-4"><label class="hms-label">Qualification *</label>{{ form.qualification }}</div>
+        <div class="col-md-4"><label class="hms-label">License Number *</label>{{ form.license_number }}</div>
+        <div class="col-md-4"><label class="hms-label">Experience (years)</label>{{ form.experience_years }}</div>
+        <div class="col-md-4"><label class="hms-label">Consultation Fee (₹)</label>{{ form.consultation_fee }}</div>
+        <div class="col-md-4"><label class="hms-label">Status</label>{{ form.status }}</div>
+        <div class="col-md-8"><label class="hms-label">Bio</label>{{ form.bio }}</div>
+        <div class="col-md-4"><label class="hms-label">Photo</label>{{ form.photo }}</div>
+      </div>
+      <div style="display:flex;gap:10px;padding-top:8px;border-top:1px solid var(--border)">
+        <button type="submit" class="btn-hms btn-primary-hms"><i class="fas fa-save"></i>Save Doctor</button>
+        <a href="{% url 'doctors:list' %}" class="btn-hms btn-ghost"><i class="fas fa-times"></i>Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block topbar_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="hms-card">
+      <div class="hms-card-header"><div class="hms-card-title"><i class="fas fa-calendar-plus"></i>{{ title }}</div></div>
+      <div class="hms-card-body">
+        <form method="post">
+          {% csrf_token %}
+          <div class="form-section-title">Patient & Doctor</div>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6"><label class="hms-label">Patient *</label>{{ form.patient }}</div>
+            <div class="col-md-6"><label class="hms-label">Doctor *</label>{{ form.doctor }}</div>
+          </div>
+          <div class="form-section-title">Schedule</div>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4"><label class="hms-label">Date *</label>{{ form.appointment_date }}</div>
+            <div class="col-md-4"><label class="hms-label">Time *</label>{{ form.appointment_time }}</div>
+            <div class="col-md-4"><label class="hms-label">Type</label>{{ form.apt_type }}</div>
+            <div class="col-md-4"><label class="hms-label">Priority</label>{{ form.priority }}</div>
+          </div>
+          <div class="form-section-title">Clinical Info</div>
+          <div class="row g-3 mb-4">
+            <div class="col-12"><label class="hms-label">Symptoms / Reason</label>{{ form.symptoms }}</div>
+            <div class="col-12"><label class="hms-label">Notes</label>{{ form.notes }}</div>
+          </div>
+          <div class="form-section-title">Fee</div>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4"><label class="hms-label">Fee Amount (₹)</label>{{ form.fee_amount }}</div>
+            <div class="col-md-4 d-flex align-items-end pb-1">
+              <div class="form-check">{{ form.fee_paid }}<label class="form-check-label ms-2" style="font-size:13.5px">Mark as Paid</label></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;padding-top:8px;border-top:1px solid var(--border)">
+            <button type="submit" class="btn-hms btn-primary-hms"><i class="fas fa-save"></i>Save Appointment</button>
+            <a href="{% url 'appointments:list' %}" class="btn-hms btn-ghost"><i class="fas fa-times"></i>Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

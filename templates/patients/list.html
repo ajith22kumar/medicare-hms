@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Patients{% endblock %}
+{% block topbar_title %}Patients{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><div class="page-title">Patients</div><div class="page-sub">All registered patients</div></div>
+  <a href="{% url 'patients:create' %}" class="btn-hms btn-primary-hms"><i class="fas fa-user-plus"></i>Register Patient</a>
+</div>
+<div class="filter-bar">
+  <form method="get">
+    <div class="row g-2">
+      <div class="col-md-4"><input type="text" name="q" class="form-control hms-input" placeholder="Name, email, phone, ID..." value="{{ q }}"></div>
+      <div class="col-md-2">
+        <select name="bg" class="form-select hms-input">
+          <option value="">All Blood Groups</option>
+          {% for v,l in blood_choices %}<option value="{{ v }}" {% if v == bg %}selected{% endif %}>{{ l }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select name="gender" class="form-select hms-input">
+          <option value="">All Genders</option>
+          {% for v,l in gender_choices %}<option value="{{ v }}" {% if v == gender %}selected{% endif %}>{{ l }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 d-flex gap-1">
+        <button type="submit" class="btn-hms btn-primary-hms" style="padding:8px 14px"><i class="fas fa-search"></i> Filter</button>
+        <a href="{% url 'patients:list' %}" class="btn-hms btn-ghost" style="padding:8px 12px"><i class="fas fa-times"></i></a>
+      </div>
+    </div>
+  </form>
+</div>
+<div class="hms-card">
+  <div class="hms-card-body p0">
+    <table class="hms-table">
+      <thead><tr><th>Patient ID</th><th>Name</th><th>Age / Gender</th><th>Contact</th><th>Blood</th><th>City</th><th>Registered</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for p in patients %}
+      <tr>
+        <td><span style="font-weight:700;color:var(--c-primary);font-size:12.5px">{{ p.patient_id }}</span></td>
+        <td>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="avatar-circle" style="width:34px;height:34px;font-size:12px;flex-shrink:0">{{ p.initials }}</div>
+            <div>
+              <a href="{% url 'patients:detail' p.pk %}" style="text-decoration:none"><div class="fw-600 fs-13" style="color:var(--text-primary)">{{ p.full_name }}</div></a>
+              <div class="fs-12 text-muted-hms">{{ p.email }}</div>
+            </div>
+          </div>
+        </td>
+        <td><div class="fs-13">{{ p.age }} yrs</div><div class="fs-12 text-muted-hms">{{ p.get_gender_display }}</div></td>
+        <td class="fs-13">{{ p.phone }}</td>
+        <td>{% if p.blood_group %}<span class="hms-badge blood">{{ p.blood_group }}</span>{% else %}<span class="text-muted-hms">—</span>{% endif %}</td>
+        <td class="fs-13">{{ p.city }}</td>
+        <td class="fs-12 text-muted-hms">{{ p.registered_at|date:"d M Y" }}</td>
+        <td>
+          <div style="display:flex;gap:4px">
+            <a href="{% url 'patients:detail' p.pk %}" class="btn-hms btn-ghost xs"><i class="fas fa-eye"></i></a>
+            <a href="{% url 'patients:update' p.pk %}" class="btn-hms btn-ghost xs"><i class="fas fa-edit"></i></a>
+            <a href="{% url 'appointments:create' %}?patient={{ p.pk }}" class="btn-hms xs" style="background:var(--c-success-light);color:var(--c-success)"><i class="fas fa-calendar-plus"></i></a>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8"><div class="empty-state"><i class="fas fa-users"></i><p>No patients found. <a href="{% url 'patients:create' %}">Register one</a></p></div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

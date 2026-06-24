@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Complete Appointment{% endblock %}
+{% block topbar_title %}Complete Appointment{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="hms-card mb-3" style="background:#eff6ff;border-color:#bfdbfe">
+      <div class="hms-card-body" style="padding:14px 20px">
+        <div style="display:flex;gap:16px;align-items:center">
+          <div class="stat-icon blue" style="width:44px;height:44px;font-size:18px;flex-shrink:0"><i class="fas fa-clipboard-check"></i></div>
+          <div>
+            <div class="fw-700" style="font-size:14px">{{ apt.appointment_id }}</div>
+            <div class="fs-13 text-muted-hms">{{ apt.patient.full_name }} with {{ apt.doctor.full_name }} — {{ apt.appointment_date }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hms-card">
+      <div class="hms-card-header"><div class="hms-card-title"><i class="fas fa-file-medical"></i>Complete & Record Medical Details</div></div>
+      <div class="hms-card-body">
+        <form method="post">
+          {% csrf_token %}
+          <div class="form-section-title">Clinical Summary</div>
+          <div class="row g-3 mb-4">
+            <div class="col-12"><label class="hms-label">Chief Complaint *</label>{{ form.chief_complaint }}</div>
+            <div class="col-12"><label class="hms-label">Diagnosis *</label>{{ form.diagnosis }}</div>
+            <div class="col-12"><label class="hms-label">Treatment Plan *</label>{{ form.treatment_plan }}</div>
+          </div>
+          <div class="form-section-title">Prescription & Tests</div>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6"><label class="hms-label">Medications / Prescription</label>{{ form.medications }}</div>
+            <div class="col-md-6"><label class="hms-label">Lab Results</label>{{ form.lab_results }}</div>
+          </div>
+          <div class="form-section-title">Follow-up</div>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4"><label class="hms-label">Follow-up Date</label>{{ form.follow_up_date }}</div>
+            <div class="col-md-8"><label class="hms-label">Follow-up Notes</label>{{ form.follow_up_notes }}</div>
+          </div>
+          <div style="display:flex;gap:10px;padding-top:8px;border-top:1px solid var(--border)">
+            <button type="submit" class="btn-hms btn-success-hms"><i class="fas fa-check-circle"></i>Mark Complete & Save Record</button>
+            <a href="{% url 'appointments:detail' apt.pk %}" class="btn-hms btn-ghost">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

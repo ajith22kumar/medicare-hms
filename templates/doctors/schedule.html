@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Manage Schedule{% endblock %}
+{% block topbar_title %}Manage Schedule{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><div class="page-title">{{ doctor.full_name }}</div><div class="page-sub">Manage weekly schedule</div></div>
+  <a href="{% url 'doctors:detail' doctor.pk %}" class="btn-hms btn-ghost sm"><i class="fas fa-arrow-left"></i>Back</a>
+</div>
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="hms-card">
+      <div class="hms-card-header"><div class="hms-card-title"><i class="fas fa-calendar-plus"></i>Add Schedule Slot</div></div>
+      <div class="hms-card-body">
+        <form method="post">{% csrf_token %}
+          <div class="mb-3"><label class="hms-label">Day *</label>{{ form.day_of_week }}</div>
+          <div class="row g-3 mb-3">
+            <div class="col-6"><label class="hms-label">Start Time *</label>{{ form.start_time }}</div>
+            <div class="col-6"><label class="hms-label">End Time *</label>{{ form.end_time }}</div>
+          </div>
+          <div class="mb-3"><label class="hms-label">Max Appointments</label>{{ form.max_appointments }}</div>
+          <div class="mb-4">
+            <div class="form-check">{{ form.is_available }}<label class="form-check-label ms-2 fs-13">Available</label></div>
+          </div>
+          <button type="submit" class="btn-hms btn-primary-hms"><i class="fas fa-plus"></i>Add Slot</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="hms-card">
+      <div class="hms-card-header"><div class="hms-card-title"><i class="fas fa-calendar-week"></i>Current Schedule</div></div>
+      <div class="hms-card-body p0">
+        <table class="hms-table">
+          <thead><tr><th>Day</th><th>Start</th><th>End</th><th>Max Apts</th><th>Available</th></tr></thead>
+          <tbody>
+          {% for s in schedules %}
+          <tr>
+            <td class="fw-600 fs-13">{{ s.get_day_of_week_display }}</td>
+            <td class="fs-13">{{ s.start_time|time:"H:i" }}</td>
+            <td class="fs-13">{{ s.end_time|time:"H:i" }}</td>
+            <td class="fs-13">{{ s.max_appointments }}</td>
+            <td>{% if s.is_available %}<span class="hms-badge active">Yes</span>{% else %}<span class="hms-badge cancelled">Off</span>{% endif %}</td>
+          </tr>
+          {% empty %}<tr><td colspan="5"><div class="empty-state" style="padding:30px"><i class="fas fa-calendar"></i><p>No schedule slots yet</p></div></td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

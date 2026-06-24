@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Appointments{% endblock %}
+{% block topbar_title %}Appointments{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><div class="page-title">Appointments</div><div class="page-sub">Manage all hospital appointments</div></div>
+  <a href="{% url 'appointments:create' %}" class="btn-hms btn-primary-hms"><i class="fas fa-plus"></i>Book Appointment</a>
+</div>
+
+<div class="filter-bar">
+  <form method="get">
+    <div class="row g-2">
+      <div class="col-md-3"><input type="text" name="q" class="form-control hms-input" placeholder="Search patient, ID, doctor..." value="{{ q }}"></div>
+      <div class="col-md-2">
+        <select name="status" class="form-select hms-input">
+          <option value="">All Status</option>
+          {% for v,l in status_choices %}<option value="{{ v }}" {% if v == selected_status %}selected{% endif %}>{{ l }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select name="type" class="form-select hms-input">
+          <option value="">All Types</option>
+          {% for v,l in type_choices %}<option value="{{ v }}" {% if v == selected_type %}selected{% endif %}>{{ l }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2"><input type="date" name="date" class="form-control hms-input" value="{{ selected_date }}"></div>
+      <div class="col-md-2">
+        <select name="doctor" class="form-select hms-input">
+          <option value="">All Doctors</option>
+          {% for d in doctors %}<option value="{{ d.pk }}" {% if d.pk|stringformat:"s" == selected_doctor %}selected{% endif %}>{{ d.full_name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-1 d-flex gap-1">
+        <button type="submit" class="btn-hms btn-primary-hms" style="padding:8px 12px"><i class="fas fa-search"></i></button>
+        <a href="{% url 'appointments:list' %}" class="btn-hms btn-ghost" style="padding:8px 12px"><i class="fas fa-times"></i></a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="hms-card">
+  <div class="hms-card-body p0">
+    <table class="hms-table">
+      <thead>
+        <tr><th>ID</th><th>Date & Time</th><th>Patient</th><th>Doctor</th><th>Type</th><th>Priority</th><th>Fee</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+      {% for a in appointments %}
+      <tr>
+        <td><a href="{% url 'appointments:detail' a.pk %}" style="color:var(--c-primary);font-weight:700;text-decoration:none;font-size:12.5px">{{ a.appointment_id }}</a></td>
+        <td>
+          <div class="fw-600 fs-13">{{ a.appointment_date }}</div>
+          <div class="fs-12 text-muted-hms">{{ a.appointment_time|time:"H:i" }}</div>
+        </td>
+        <td>
+          <a href="{% url 'patients:detail' a.patient.pk %}" style="text-decoration:none">
+            <div class="fw-600 fs-13" style="color:var(--text-primary)">{{ a.patient.full_name }}</div>
+            <div class="fs-12 text-muted-hms">{{ a.patient.patient_id }}</div>
+          </a>
+        </td>
+        <td>
+          <div class="fs-13 fw-500">{{ a.doctor.full_name }}</div>
+          <div class="fs-12 text-muted-hms">{{ a.doctor.specialization }}</div>
+        </td>
+        <td><span class="fs-12">{{ a.get_apt_type_display }}</span></td>
+        <td><span class="hms-badge {{ a.priority }}">{{ a.get_priority_display }}</span></td>
+        <td>
+          <div class="fs-13 fw-600">₹{{ a.fee_amount }}</div>
+          <div class="fs-12" style="color:{% if a.fee_paid %}var(--c-success){% else %}var(--c-danger){% endif %}">{% if a.fee_paid %}Paid{% else %}Unpaid{% endif %}</div>
+        </td>
+        <td><span class="hms-badge {{ a.status }}">{{ a.get_status_display }}</span></td>
+        <td>
+          <div style="display:flex;gap:4px">
+            <a href="{% url 'appointments:detail' a.pk %}" class="btn-hms btn-ghost xs" title="View"><i class="fas fa-eye"></i></a>
+            {% if a.status == 'pending' %}<a href="{% url 'appointments:confirm' a.pk %}" class="btn-hms xs" style="background:var(--c-success-light);color:var(--c-success)" title="Confirm"><i class="fas fa-check"></i></a>{% endif %}
+            {% if a.status in 'pending,confirmed' %}<a href="{% url 'appointments:complete' a.pk %}" class="btn-hms btn-success-hms xs" title="Complete"><i class="fas fa-clipboard-check"></i></a>{% endif %}
+            {% if a.status != 'cancelled' and a.status != 'completed' %}<a href="{% url 'appointments:cancel' a.pk %}" class="btn-hms btn-danger-hms xs" title="Cancel"><i class="fas fa-times"></i></a>{% endif %}
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="9"><div class="empty-state"><i class="fas fa-calendar-times"></i><p>No appointments found. <a href="{% url 'appointments:create' %}">Book one now</a></p></div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}Reports — MediCare HMS{% endblock %}
+{% block topbar_title %}Reports & Analytics{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div><div class="page-title">Reports</div><div class="page-sub">Hospital performance overview</div></div>
+  <form method="get" style="display:flex;gap:8px;align-items:center">
+    <label style="font-size:13px;color:var(--text-muted);font-weight:500">Period:</label>
+    <select name="period" class="hms-input" style="width:auto" onchange="this.form.submit()">
+      <option value="7"  {% if period == 7  %}selected{% endif %}>Last 7 days</option>
+      <option value="30" {% if period == 30 %}selected{% endif %}>Last 30 days</option>
+      <option value="90" {% if period == 90 %}selected{% endif %}>Last 90 days</option>
+    </select>
+  </form>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="hms-card">
+      <div class="hms-card-header"><div class="hms-card-title"><i class="fas fa-chart-bar"></i>Daily Appointments</div></div>
+      <div class="hms-card-body"><canvas id="dailyChart" height="90"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="hms-card h-100">
+      <div class="hms-card-header"><div class="hms-card-title"><i class="fas fa-chart-pie"></i>Appointment Types</div></div>
+      <div class="hms-card-body" style="display:flex;align-items:center;justify-content:center">
+        <canvas id="typeChart" style="max-height:200px"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="hms-card">
+      <div class="hms-card-header"><div class="hms-card-title"><i class="fas fa-rupee-sign"></i>Revenue Trend</div></div>
+      <div class="hms-card-body"><canvas id="revenueChart" height="90"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="hms-card h-100">
+      <div class="hms-card-header"><div class="hms-card-title"><i class="fas fa-exclamation-circle"></i>Priority Breakdown</div></div>
+      <div class="hms-card-body">
+        {% for p in prio_data %}
+        <div style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px">
+            <span style="font-weight:600;text-transform:capitalize">{{ p.priority }}</span>
+            <span style="font-weight:700;color:var(--c-primary)">{{ p.n }}</span>
+          </div>
+          <div style="background:#f1f5f9;border-radius:20px;height:8px;overflow:hidden">
+            <div style="height:100%;border-radius:20px;background:{% if p.priority == 'urgent' %}#dc2626{% elif p.priority == 'high' %}#d97706{% elif p.priority == 'normal' %}#2563eb{% else %}#94a3b8{% endif %};width:{{ p.n }}px;max-width:100%"></div>
+          </div>
+        </div>
+        {% empty %}<div class="empty-state" style="padding:20px"><i class="fas fa-chart-pie"></i><p>No data</p></div>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="hms-card">
+      <div class="hms-card-header"><div class="hms-card-title"><i class="fas fa-hospital"></i>Revenue by Department</div></div>
+      <div class="hms-card-body p0">
+        {% for d in dept_rev %}
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 22px;border-bottom:1px solid #f1f5f9;font-size:13.5px">
+          <span class="fw-600">{{ d.name }}</span>
+          <span style="font-weight:700;color:var(--c-success)">₹{{ d.rev|floatformat:0 }}</span>
+        </div>
+        {% empty %}<div class="empty-state" style="padding:30px"><i class="fas fa-rupee-sign"></i><p>No revenue data</p></div>{% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="hms-card">
+      <div class="hms-card-header"><div class="hms-card-title"><i class="fas fa-user-plus"></i>New Patients (Weekly)</div></div>
+      <div class="hms-card-body">
+        <div class="row g-3">
+          {% for w in weekly_patients %}
+          <div class="col-6">
+            <div style="text-align:center;padding:18px;background:#f8fafc;border-radius:10px;border:1px solid var(--border)">
+              <div style="font-size:32px;font-weight:800;color:var(--c-primary)">{{ w.n }}</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:4px">{{ w.w }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const dl = {{ d_labels|safe }}, dc = {{ d_counts|safe }}, dr = {{ d_revenue|safe }};
+const palette = ['#2563eb','#0891b2','#059669','#7c3aed','#d97706'];
+
+new Chart(document.getElementById('dailyChart'),{
+  type:'bar',
+  data:{labels:dl,datasets:[{label:'Appointments',data:dc,backgroundColor:'rgba(37,99,235,.75)',borderRadius:5,borderSkipped:false}]},
+  options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1},grid:{color:'#f1f5f9'}},x:{grid:{display:false}}}}
+});
+
+new Chart(document.getElementById('revenueChart'),{
+  type:'line',
+  data:{labels:dl,datasets:[{label:'Revenue (₹)',data:dr,borderColor:'#059669',backgroundColor:'rgba(5,150,105,.08)',fill:true,tension:.4,pointRadius:3,pointBackgroundColor:'#059669'}]},
+  options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#f1f5f9'}},x:{grid:{display:false}}}}
+});
+
+const td = {{ type_data|safe }};
+new Chart(document.getElementById('typeChart'),{
+  type:'doughnut',
+  data:{labels:td.map(t=>t.apt_type.replace(/_/g,' ')),datasets:[{data:td.map(t=>t.n),backgroundColor:palette,borderWidth:0}]},
+  options:{cutout:'65%',plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11},padding:12}}}}
+});
+</script>
+{% endblock %}

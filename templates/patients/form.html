@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block topbar_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="hms-card">
+  <div class="hms-card-header"><div class="hms-card-title"><i class="fas fa-user-plus"></i>{{ title }}</div></div>
+  <div class="hms-card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-section-title">Personal Information</div>
+      <div class="row g-3 mb-4">
+        <div class="col-md-4"><label class="hms-label">First Name *</label>{{ form.first_name }}</div>
+        <div class="col-md-4"><label class="hms-label">Last Name *</label>{{ form.last_name }}</div>
+        <div class="col-md-4"><label class="hms-label">Date of Birth *</label>{{ form.date_of_birth }}</div>
+        <div class="col-md-4"><label class="hms-label">Gender *</label>{{ form.gender }}</div>
+        <div class="col-md-4"><label class="hms-label">Blood Group</label>{{ form.blood_group }}</div>
+        <div class="col-md-4"><label class="hms-label">Phone *</label>{{ form.phone }}</div>
+        <div class="col-md-6"><label class="hms-label">Email *</label>{{ form.email }}</div>
+      </div>
+      <div class="form-section-title">Address</div>
+      <div class="row g-3 mb-4">
+        <div class="col-12"><label class="hms-label">Street Address *</label>{{ form.address }}</div>
+        <div class="col-md-4"><label class="hms-label">City *</label>{{ form.city }}</div>
+        <div class="col-md-4"><label class="hms-label">State *</label>{{ form.state }}</div>
+        <div class="col-md-4"><label class="hms-label">Pincode</label>{{ form.pincode }}</div>
+      </div>
+      <div class="form-section-title">Emergency & Medical</div>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6"><label class="hms-label">Emergency Contact</label>{{ form.emergency_contact_name }}</div>
+        <div class="col-md-6"><label class="hms-label">Emergency Phone</label>{{ form.emergency_contact_phone }}</div>
+        <div class="col-md-6"><label class="hms-label">Allergies</label>{{ form.allergies }}</div>
+        <div class="col-md-6"><label class="hms-label">Medical History</label>{{ form.medical_history }}</div>
+      </div>
+      <div style="display:flex;gap:10px;padding-top:8px;border-top:1px solid var(--border)">
+        <button type="submit" class="btn-hms btn-primary-hms"><i class="fas fa-save"></i>Save Patient</button>
+        <a href="{% url 'patients:list' %}" class="btn-hms btn-ghost"><i class="fas fa-times"></i>Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
